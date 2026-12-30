@@ -43,7 +43,7 @@ export class Moves {
   }
 
   result(state, extra = {}) {
-    return { state, jumped: false, squatting: this.squatting, lane: this.lane, progress: 0, hint: null, ...extra };
+    return { state, jumped: false, squatting: this.squatting, lane: this.lane, side: 0, progress: 0, hint: null, ...extra };
   }
 
   update(body, now) {
@@ -116,7 +116,7 @@ export class Moves {
       if (now - this.awaySince > t.stuckMs) { this.base = null; this.samples = []; this.squatting = false; this.awaySince = null; }
     }
 
-    return this.result('ready', { jumped });
+    return this.result('ready', { jumped, side });
   }
 
   calibrate(body, torso, now) {

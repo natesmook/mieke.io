@@ -3,12 +3,13 @@ import { createPose, toBody } from './pose.js';
 import { Moves } from './moves.js';
 import { sounds, unlockSound, toggleMute, startMusic, stopMusic } from './sound.js';
 import { Effects } from './effects.js';
+import { brickWall } from './art.js';
 import { puddleDash } from './games/puddle.js';
-import { starHop } from './games/stars.js';
-import { peekabooOwl } from './games/owl.js';
-import { rocketFrog } from './games/rocket.js';
+import { paintSplash } from './games/splash.js';
+import { beatStreet } from './games/beat.js';
+import { spaceCruise } from './games/cruise.js';
 
-const GAMES = { puddle: puddleDash, stars: starHop, owl: peekabooOwl, rocket: rocketFrog };
+const GAMES = { puddle: puddleDash, splash: paintSplash, beat: beatStreet, cruise: spaceCruise };
 const $ = (id) => document.getElementById(id);
 const video = $('camera');
 const canvas = $('stage');
@@ -101,7 +102,9 @@ function tick(now) {
     return show('message', 'Stand tall and still', '●'.repeat(1 + Math.floor(s.status.progress * 4)));
   }
   show(null);
-  s.game.update(dt, { jumped, squatting, lane });
+  // How far sideways she is, in torso lengths, for smooth steering.
+  const side = s.keys.lane ? s.keys.lane * 0.7 : s.status?.side ?? 0;
+  s.game.update(dt, { jumped, squatting, lane, side });
   // Celebrate each new result, in every game.
   while (s.seen < s.game.results.length) {
     if (s.game.results[s.seen++]) s.fx.cheer(++s.streak);
@@ -125,6 +128,9 @@ function finish(s, now) {
   show('finish');
   sounds.win();
 }
+
+// The home screen wall is painted here, so there are no image files to load.
+$('home').style.backgroundImage = `linear-gradient(#0006, #000a), url(${brickWall(640, 480).toDataURL()})`;
 
 for (const icon of document.querySelectorAll('[data-game]')) icon.addEventListener('click', () => play(icon.dataset.game));
 $('home-button').addEventListener('click', goHome);

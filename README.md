@@ -1,13 +1,13 @@
 # Mieke.io
 
-Camera-driven movement games: jump, squat and (in Puddle Dash) step left and right.
+Camera-driven movement games: jump, squat and step left or right.
 
 | Game | What to do |
 |---|---|
-| Puddle Dash | Three-lane run: jump puddles, squat under branches, step past rocks, catch fireflies |
-| Star Hop | Jump to catch stars |
-| Peekaboo Owl | Squat to hide while the owl flies past |
-| Rocket Frog | Squat to fill the rocket, jump to launch |
+| Puddle Dash | Three-lane run through a painted city: jump, squat, step, catch fireflies |
+| Paint Splash | Move into paint balloons to burst them and build a mural |
+| Beat Street | Do each move as its sticker reaches the ring |
+| Space Cruise | Fly a ship: step to steer, squat to dive, jump to soar |
 
 ## Play
 

@@ -1,5 +1,5 @@
 // Puddle Dash: a three-lane run toward the horizon, seen from behind the frog.
-import { W, H, circle, oval, box, star, cue } from '../art.js';
+import { W, H, NEON, circle, oval, box, shape, star, splat, tag, frog, skyline, grain, cue } from '../art.js';
 
 const HORIZON = 250;
 const FLOOR = 640;       // where the frog runs
@@ -8,7 +8,8 @@ const DEPTH = 8;         // bigger = flatter perspective
 const FAR = 37;          // where things appear
 const AIR = 0.95;
 const TOTAL = 20;
-const SKIES = [['#6cc6ff', '#e6f7ff'], ['#ff8f6b', '#ffe3a3'], ['#1b1f55', '#6a5acd']];
+const SKIES = [['#3b1c71', '#ff8f6b'], ['#1a1150', '#e0457b'], ['#070620', '#3a2a8a']];
+const TAGS = ['HOP!', 'RIBBIT', 'POW', 'ZOOM', 'FRESH', 'BOOM'];
 
 const size = (z) => DEPTH / (z + DEPTH);
 const screen = (lane, z) => [W / 2 + lane * LANE * size(z), HORIZON + (FLOOR - HORIZON) * size(z)];
@@ -119,44 +120,51 @@ export function puddleDash(sounds, random = Math.random) {
       sky.addColorStop(1, low);
       g.fillStyle = sky;
       g.fillRect(-40, -40, W + 80, HORIZON + 40);
-      circle(g, 1020, 130, 55, '#fff3b0');
-      for (let i = 0; i < 6; i++) oval(g, i * 260, HORIZON + 6, 190, 70 + (i % 3) * 25, '#86c96f');
-      g.fillStyle = '#62b04c';
+      circle(g, 1020, 130, 55, '#ffe9a8');
+      g.drawImage(skyline(), 0, HORIZON - 258);
+      g.fillStyle = '#2c2a35';
       g.fillRect(-40, HORIZON, W + 80, H - HORIZON + 40);
 
-      // The path, with stripes rushing toward you.
-      const quad = (l1, l2, z1, z2, colour) => {
-        g.fillStyle = colour;
-        g.beginPath();
-        g.moveTo(...screen(l1, z1));
-        g.lineTo(...screen(l2, z1));
-        g.lineTo(...screen(l2, z2));
-        g.lineTo(...screen(l1, z2));
-        g.fill();
-      };
-      quad(-1.6, 1.6, -2, 90, '#dcb783');
+      const quad = (l1, l2, z1, z2, colour) => shape(g, colour, screen(l1, z1), screen(l2, z1), screen(l2, z2), screen(l1, z2));
+      quad(-1.6, 1.6, -2, 90, '#45434f');
       for (let z = 4 - (travelled % 4) - 4; z < 60; z += 4) {
         const near = Math.max(-2, z);
         if (z + 2 < near) continue;
-        quad(-1.6, 1.6, near, z + 2, '#d3ab74');
-        for (const edge of [-0.5, 0.5]) quad(edge - 0.02, edge + 0.02, near, z + 1.6, '#fff4d6');
+        quad(-1.6, 1.6, near, z + 2, '#3f3d49');
+        for (const edge of [-0.5, 0.5]) quad(edge - 0.02, edge + 0.02, near, z + 1.6, '#f4f0dc');
+        for (const edge of [-1.55, 1.55]) quad(edge - 0.05, edge + 0.05, near, z + 2, '#ffd21f');
       }
 
-      // Trees and mushrooms beside the path, far ones first.
-      for (let i = 11; i >= 0; i--) {
-        const z = i * 5 - (travelled % 5);
-        if (z < -1) continue;
-        const id = Math.floor(travelled / 5) + i;
-        const s = size(z);
+      // Graffiti walls down both sides, far ones first.
+      const first = Math.floor(travelled / 6);
+      for (let i = 9; i >= 0; i--) {
+        const z1 = i * 6 - (travelled % 6);
+        const z2 = z1 + 5.7;
+        const near = Math.max(-2, z1);
+        const id = first + i;
         for (const side of [-1, 1]) {
-          const [px, py] = screen(side * (2.3 + ((id * 7 + side + 7) % 3) * 0.4), z);
-          if ((id + side + 1) % 4 === 0) {
-            box(g, px - 14 * s, py - 70 * s, 28 * s, 70 * s, 10 * s, '#f3e6cf');
-            oval(g, px, py - 75 * s, 70 * s, 42 * s, '#e5484d');
-          } else {
-            box(g, px - 22 * s, py - 170 * s, 44 * s, 170 * s, 14 * s, '#8a5a33');
-            circle(g, px, py - 230 * s, 110 * s, id % 2 ? '#3f9d45' : '#4fae50');
+          const n = (id * 2 + (side > 0 ? 1 : 0)) % 12;
+          const tall = 270 + (n % 3) * 60;
+          const top = (z) => { const [px, py] = screen(side * 1.9, z); return [px, py - tall * size(z)]; };
+          const face = [screen(side * 1.9, near), top(near), top(z2), screen(side * 1.9, z2)];
+          shape(g, ['#7b443a', '#5e4a6e', '#2f6a70', '#84503f'][n % 4], ...face);
+          g.save();
+          g.beginPath();
+          for (const [px, py] of face) g.lineTo(px, py);
+          g.clip();
+          const mid = Math.max(0, z1 + 2.8);
+          const s = size(mid);
+          const [mx, my] = screen(side * 1.9, mid);
+          splat(g, mx, my - tall * s * 0.55, 100 * s, NEON[(n + 2) % NEON.length], n * 41 + 3);
+          tag(g, TAGS[n % TAGS.length], mx, my - tall * s * 0.4, Math.max(8, 100 * s), NEON[n % NEON.length], -0.12 * side);
+          g.strokeStyle = 'rgba(0,0,0,0.3)';
+          g.lineWidth = 2;
+          for (let row = 1; row < 7; row++) {
+            g.beginPath();
+            for (const z of [near, z2]) { const [px, py] = screen(side * 1.9, z); g.lineTo(px, py - (tall * size(z) * row) / 7); }
+            g.stroke();
           }
+          g.restore();
         }
       }
 
@@ -165,21 +173,25 @@ export function puddleDash(sounds, random = Math.random) {
         const s = size(z);
         const [cx, cy] = screen(0, z);
         if (kind === 'jump') {
-          oval(g, cx, cy, 500 * s, 46 * s, '#2f8fd8');
-          oval(g, cx - 120 * s, cy - 8 * s, 190 * s, 12 * s, '#a8dcff');
+          oval(g, cx, cy, 500 * s, 46 * s, '#ff3d8b');
+          oval(g, cx - 80 * s, cy, 320 * s, 30 * s, '#22e3ff');
+          oval(g, cx + 190 * s, cy - 6 * s, 150 * s, 18 * s, '#b6ff2e');
+          for (let i = -4; i <= 4; i++) circle(g, cx + i * 130 * s, cy + (i % 2) * 48 * s, 17 * s, '#ff3d8b');
         } else if (kind === 'squat') {
-          for (const side of [-1, 1]) box(g, cx + side * 500 * s - 30 * s, cy - 290 * s, 60 * s, 290 * s, 20 * s, '#6e4526');
-          box(g, cx - 540 * s, cy - 290 * s, 1080 * s, 80 * s, 36 * s, '#8a5a33');
-          for (let i = -5; i <= 5; i++) oval(g, cx + i * 95 * s, cy - 296 * s, 65 * s, 38 * s, '#3f9d45');
+          for (const side of [-1, 1]) box(g, cx + side * 500 * s - 22 * s, cy - 290 * s, 44 * s, 290 * s, 8 * s, '#9aa0ad');
+          box(g, cx - 540 * s, cy - 300 * s, 1080 * s, 100 * s, 12 * s, '#ffd21f');
+          for (let i = -5; i < 5; i++) shape(g, '#16151c', [cx + i * 108 * s, cy - 200 * s], [cx + (i * 108 + 54) * s, cy - 200 * s], [cx + (i * 108 + 104) * s, cy - 300 * s], [cx + (i * 108 + 50) * s, cy - 300 * s]);
         } else {
           for (const l of [-1, 0, 1]) {
             if (l === free) continue;
             const [rx, ry] = screen(l, z);
-            oval(g, rx, ry - 90 * s, 125 * s, 115 * s, '#7d8792');
-            oval(g, rx - 35 * s, ry - 135 * s, 50 * s, 32 * s, '#a7b0ba');
+            box(g, rx - 135 * s, ry - 190 * s, 270 * s, 190 * s, 14 * s, '#1f8f6a');
+            box(g, rx - 150 * s, ry - 220 * s, 300 * s, 42 * s, 14 * s, '#16654b');
+            splat(g, rx + 20 * s, ry - 120 * s, 52 * s, NEON[(l + 2) % NEON.length], 11 + l);
+            tag(g, 'NO!', rx, ry - 70 * s, Math.max(6, 82 * s), '#fff', -0.1);
           }
           const [fx, fy] = screen(free, z);
-          star(g, fx, fy - 130 * s, 60 * s, '#7bea5b');
+          star(g, fx, fy - 130 * s, 60 * s, '#b6ff2e');
         }
       };
 
@@ -203,17 +215,8 @@ export function puddleDash(sounds, random = Math.random) {
       const height = Math.sin(Math.PI * (air / AIR)) * 200;
       const run = air > 0 || duck > 0.3 ? 0 : Math.sin(travelled * 3);
       oval(g, fx, FLOOR + 6, 85 - height * 0.2, 18, 'rgba(0,0,0,0.2)');
-      g.save();
-      g.translate(fx + (stumble > 0 ? Math.sin(time * 40) * 10 : 0), FLOOR - height - Math.abs(run) * 14);
-      g.rotate((lane - x) * 0.25);
-      g.scale(1 + duck * 0.35, 1 - duck * 0.5);
-      oval(g, -52, -8 - Math.max(0, run) * 26, 30, 18, '#2f8f46');
-      oval(g, 52, -8 - Math.max(0, -run) * 26, 30, 18, '#2f8f46');
-      oval(g, 0, -76, 72, 70, '#4cc26a');
-      for (const side of [-1, 1]) circle(g, side * 40, -142, 28, '#4cc26a');
-      box(g, -38, -108, 76, 70, 22, '#ff6b5e');
-      box(g, -24, -80, 48, 28, 12, '#ffd23f');
-      g.restore();
+      frog(g, fx + (stumble > 0 ? Math.sin(time * 40) * 10 : 0), FLOOR - height - Math.abs(run) * 14,
+        { duck, air: air > 0, back: true, lean: (lane - x) * 0.25 });
 
       drawFlies(false);
       if (obstacle && obstacle.z <= 0 && obstacle.z > -3) {
@@ -222,36 +225,19 @@ export function puddleDash(sounds, random = Math.random) {
         g.globalAlpha = 1;
       }
 
+      grain(g);
       // How far along, and fireflies caught.
       box(g, W / 2 - 250, 24, 500, 30, 15, 'rgba(255,255,255,0.85)');
       box(g, W / 2 - 244, 29, 20 + 468 * (results.length / TOTAL), 20, 10, '#34c759');
       circle(g, W / 2 + 285, 39, 26, 'rgba(255,200,40,0.4)');
       circle(g, W / 2 + 285, 39, 13, '#ffc21a');
-      g.fillStyle = '#23303a';
-      g.font = 'bold 36px system-ui, sans-serif';
-      g.textAlign = 'left';
-      g.fillText(String(caught), W / 2 + 318, 52);
+      tag(g, String(caught), W / 2 + 350, 54, 44, '#fff');
 
       const need = this.need;
       if (need && this.eta < 3) {
-        if (need === 'jump' || need === 'squat') cue(g, need, W / 2 + 390, 200, time);
-        else side(g, need === 'right' ? 1 : -1, W / 2 + (need === 'right' ? 390 : -390), 200, time);
+        const dx = need === 'left' ? -390 : 390;
+        cue(g, need, W / 2 + dx, 200, time);
       }
     },
   };
-}
-
-function side(g, dir, x, y, time) {
-  const bob = Math.sin(time * 9) * 10 * dir;
-  box(g, x - 110, y - 75, 220, 150, 40, '#1fa95b');
-  g.fillStyle = '#fff';
-  g.beginPath();
-  const cx = x + bob;
-  const cy = y - 22;
-  g.moveTo(cx + 50 * dir, cy);
-  for (const [dx, dy] of [[4, -42], [4, -16], [-42, -16], [-42, 16], [4, 16], [4, 42]]) g.lineTo(cx + dx * dir, cy + dy);
-  g.fill();
-  g.font = 'bold 40px system-ui, sans-serif';
-  g.textAlign = 'center';
-  g.fillText('STEP', x, y + 60);
 }
