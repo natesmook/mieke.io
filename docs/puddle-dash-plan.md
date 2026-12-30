@@ -1,5 +1,7 @@
 # Puddle Dash: build plan
 
+**Update, 2026-12-30:** we decided to build straight away, with four games and a home screen of big icons (see the README). This replaces "build the spike, then stop". Steps 1 to 3 are built. Still to do: the tests on her laptop and with her. MoveNet is not built; add it only if the tracking test fails.
+
 A browser game for one player. She runs along a path, jumps over puddles and squats under branches. The laptop camera watches her body, so there is nothing to hold or press.
 
 ## Decisions
@@ -18,7 +20,7 @@ A browser game for one player. She runs along a path, jumps over puddles and squ
 
 1. **Pin `@mediapipe/tasks-vision` to exactly `0.10.35`.** Releases 1.0.0 to 1.5.0 contain code that sends usage metrics to `odml.pa.googleapis.com`, and their README says so. They state that video is not sent. 0.10.35 has neither the address nor the notice (checked in the npm packages on 2026-12-30). Do not upgrade without checking again.
 2. **Serve every file ourselves.** Library, WASM and model files live in `vendor/`. No CDN, fonts or analytics.
-3. **Block other connections in the page** with a Content Security Policy: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'`.
+3. **Block other connections in the page** with a Content Security Policy: `default-src 'self'; img-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'`.
 4. **Save nothing.** No recording, screenshots, `localStorage`, IndexedDB or logging of body points. No test videos of her.
 5. **Ask for video only** (`audio: false`), and stop the camera when the game closes.
 
@@ -37,7 +39,7 @@ vendor/             pinned library, WASM and model files
 tests/              move detection tests with made-up body points
 ```
 
-Run it with `python3 -m http.server 8000 --bind 127.0.0.1`, then open `http://localhost:8000/spike.html`. Browsers allow the camera on `localhost` without HTTPS.
+Run it with `python3 serve.py` (this computer only), then open `http://localhost:8000/spike.html`. Browsers allow the camera on `localhost` without HTTPS.
 
 `pose.js` returns shoulders, hips, knees and ankles, each with a position and a confidence. Nothing else in the code knows which model is running.
 
@@ -83,7 +85,7 @@ All thresholds are guesses to tune with her, kept in one place. Show "jump" and 
 - Obstacles come one at a time: puddle (jump) or branch (squat).
 - They approach slowly, with about 3 seconds' warning, and the timing window is generous.
 - A miss is a splash or a rustle, never a game over.
-- A round lasts 60 seconds and ends with a count of obstacles cleared.
+- A round is 10 obstacles and ends with a star for each one cleared.
 - Her video shows small in a corner so she can see she is in frame.
 
 **Done when:** she can play a round without an adult touching the laptop after pressing Start.

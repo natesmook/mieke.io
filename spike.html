@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Camera test · Mieke.io</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="spike">
+<p><a href="index.html">← Home</a></p>
+<h1>Camera test</h1>
+<div class="mirror"><video id="camera" playsinline muted></video><canvas id="overlay"></canvas></div>
+<p id="status">Starting…</p>
+<p>Point colour: green = sure, orange = less sure, red = guessing. Nothing is saved.</p>
+<script type="module" src="src/spike.js"></script>
+</body>
+</html>
