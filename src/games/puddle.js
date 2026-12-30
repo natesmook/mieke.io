@@ -1,9 +1,9 @@
 // Puddle Dash: a three-lane run toward the horizon, seen from behind the frog.
 import { W, H, NEON, circle, oval, box, shape, star, splat, tag, frog, skyline, grain, cue } from '../art.js';
 
-const HORIZON = 250;
-const FLOOR = 640;       // where the frog runs
-const LANE = 300;        // lane width at the frog
+export const HORIZON = 250;
+export const FLOOR = 640;       // where the frog runs
+export const LANE = 300;        // lane width at the frog
 const DEPTH = 8;         // bigger = flatter perspective
 const FAR = 37;          // where things appear
 const AIR = 0.95;
@@ -11,8 +11,8 @@ const TOTAL = 20;
 const SKIES = [['#3b1c71', '#ff8f6b'], ['#1a1150', '#e0457b'], ['#070620', '#3a2a8a']];
 const TAGS = ['HOP!', 'RIBBIT', 'POW', 'ZOOM', 'FRESH', 'BOOM'];
 
-const size = (z) => DEPTH / (z + DEPTH);
-const screen = (lane, z) => [W / 2 + lane * LANE * size(z), HORIZON + (FLOOR - HORIZON) * size(z)];
+export const size = (z) => DEPTH / (z + DEPTH);
+export const screen = (lane, z) => [W / 2 + lane * LANE * size(z), HORIZON + (FLOOR - HORIZON) * size(z)];
 
 export function puddleDash(sounds, random = Math.random) {
   const results = [];
@@ -61,7 +61,10 @@ export function puddleDash(sounds, random = Math.random) {
 
   return {
     total: TOTAL,
+    treasure: 'fireflies caught',
     results,
+    // What a different set of pictures needs in order to draw this run.
+    get view() { return { obstacle, flies, time, travelled, lane, x, air, duck, stumble, caught, results, airTime: AIR, total: TOTAL }; },
     get done() { return results.length === TOTAL && !obstacle && end <= 0; },
     // What she should do about the next obstacle, and how many seconds away it is.
     get need() {
@@ -73,7 +76,7 @@ export function puddleDash(sounds, random = Math.random) {
     get safeLane() { return obstacle?.kind === 'step' ? obstacle.free : lane; },
     get summary() {
       const hit = results.filter(Boolean).length / TOTAL;
-      return { stars: hit > 0.8 ? 3 : hit > 0.5 ? 2 : hit > 0.2 ? 1 : 0, line: `${caught} fireflies caught` };
+      return { stars: hit > 0.8 ? 3 : hit > 0.5 ? 2 : hit > 0.2 ? 1 : 0, line: `${caught} ${this.treasure}` };
     },
     update(dt, input) {
       time += dt;

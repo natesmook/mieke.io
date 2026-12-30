@@ -6,10 +6,10 @@ import { Effects } from './effects.js';
 import { brickWall } from './art.js';
 import { puddleDash } from './games/puddle.js';
 import { paintSplash } from './games/splash.js';
-import { beatStreet } from './games/beat.js';
+import { sharkEscape } from './games/sharks.js';
 import { spaceCruise } from './games/cruise.js';
 
-const GAMES = { puddle: puddleDash, splash: paintSplash, beat: beatStreet, cruise: spaceCruise };
+const GAMES = { puddle: puddleDash, splash: paintSplash, sharks: sharkEscape, cruise: spaceCruise };
 const $ = (id) => document.getElementById(id);
 const video = $('camera');
 const canvas = $('stage');

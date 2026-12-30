@@ -6,7 +6,7 @@ Camera-driven movement games: jump, squat and step left or right.
 |---|---|
 | Puddle Dash | Three-lane run through a painted city: jump, squat, step, catch fireflies |
 | Paint Splash | Move into paint balloons to burst them and build a mural |
-| Beat Street | Do each move as its sticker reaches the ring |
+| Shark Escape | Three-lane swim: step past sharks, jump to swim over coral, squat to dive, collect pearls |
 | Space Cruise | Fly a ship: step to steer, squat to dive, jump to soar |
 
 ## Play
