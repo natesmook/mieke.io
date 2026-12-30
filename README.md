@@ -11,7 +11,7 @@ Camera-driven movement games. Jump and squat are the only moves.
 
 ## Play
 
-Needs Python 3 and a recent browser. No internet needed.
+To run it on your own computer you need Python 3 and a recent browser; no internet needed. A hosted copy (GitHub Pages) only needs the browser.
 
 ```
 python3 serve.py
