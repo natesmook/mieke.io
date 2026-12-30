@@ -1,4 +1,4 @@
-// Turns shoulder and hip heights into "jump" and "squat". Nothing is stored.
+// Turns shoulder and hip positions into "jump", "squat" and a lane (-1, 0, 1). Nothing is stored.
 // Distances are in torso lengths, so how far away she stands matters less.
 export const TUNING = {
   calibrateMs: 1500,
@@ -10,6 +10,9 @@ export const TUNING = {
   jumpShoulderRise: 0.12,
   jumpWithinMs: 700,   // a jump is quick; a slow rise is not one
   standBand: 0.08,
+  laneStep: 0.55,      // step this far sideways to change lane
+  laneBack: 0.3,       // come back this close to return to the middle
+  offCentre: 0.17,     // calibrate only near the middle of the picture
   squatDrop: 0.35,
   squatRelease: 0.2,
   squatHoldMs: 200,    // so the dip before a jump does not count
@@ -27,6 +30,7 @@ export class Moves {
 
   reset() {
     this.base = null;
+    this.lane = 0;
     this.samples = [];
     this.squatting = false;
     this.squatSince = null;
@@ -39,7 +43,7 @@ export class Moves {
   }
 
   result(state, extra = {}) {
-    return { state, jumped: false, squatting: this.squatting, progress: 0, hint: null, ...extra };
+    return { state, jumped: false, squatting: this.squatting, lane: this.lane, progress: 0, hint: null, ...extra };
   }
 
   update(body, now) {
@@ -53,6 +57,7 @@ export class Moves {
       if (gone < t.lostMs) return this.result(this.base ? 'ready' : 'calibrating');
       this.squatting = false;
       this.squatSince = null;
+      this.lane = 0;
       if (gone > t.forgetMs) this.base = null;
       return this.result('lost');
     }
@@ -90,12 +95,19 @@ export class Moves {
       this.squatSince = null;
     }
 
+    // The camera picture is not mirrored: her right is the picture's left.
+    const side = ((this.base.x ?? 0) - (body.x ?? 0)) / this.base.torso;
+    if (side > t.laneStep) this.lane = 1;
+    else if (side < -t.laneStep) this.lane = -1;
+    else if (Math.abs(side) < t.laneBack) this.lane = 0;
+
     // Follow slow drift (she shuffles closer or further).
     if (Math.abs(rise) < 0.1 && !this.squatting) {
       const a = Math.min(1, dt / 2000);
       this.base.hipY += (body.hipY - this.base.hipY) * a;
       this.base.shoulderY += (body.shoulderY - this.base.shoulderY) * a;
       this.base.torso += (torso - this.base.torso) * a;
+      if (Math.abs(side) < 0.2) this.base.x += ((body.x ?? 0) - this.base.x) * a;
     }
 
     if (standing || jumped) this.awaySince = null;
@@ -109,12 +121,13 @@ export class Moves {
 
   calibrate(body, torso, now) {
     const t = this.t;
-    const hint = torso < t.minTorso ? 'closer' : torso > t.maxTorso || body.hipY > t.maxHipY ? 'back' : null;
+    const hint = torso < t.minTorso ? 'closer' : torso > t.maxTorso || body.hipY > t.maxHipY ? 'back'
+      : Math.abs((body.mid ?? 0.5) - 0.5) > t.offCentre ? 'middle' : null;
     if (hint) {
       this.samples = [];
       return this.result('calibrating', { hint });
     }
-    this.samples.push({ now, hipY: body.hipY, shoulderY: body.shoulderY });
+    this.samples.push({ now, hipY: body.hipY, shoulderY: body.shoulderY, x: body.x ?? 0 });
     const hips = this.samples.map((s) => s.hipY);
     if (Math.max(...hips) - Math.min(...hips) > t.stillness * torso) this.samples = this.samples.slice(-1);
     const span = now - this.samples[0].now;
@@ -122,7 +135,8 @@ export class Moves {
       const mean = (key) => this.samples.reduce((sum, s) => sum + s[key], 0) / this.samples.length;
       const hipY = mean('hipY');
       const shoulderY = mean('shoulderY');
-      this.base = { hipY, shoulderY, torso: hipY - shoulderY };
+      this.base = { hipY, shoulderY, torso: hipY - shoulderY, x: mean('x') };
+      this.lane = 0;
       this.samples = [];
       this.lastStand = now;
       this.armed = true;

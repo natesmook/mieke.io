@@ -20,7 +20,7 @@ function run(game, perfect) {
   return { seconds: t, stars: game.results.filter(Boolean).length, done: game.done };
 }
 
-for (const make of [puddleDash, starHop, peekabooOwl, rocketFrog]) {
+for (const make of [starHop, peekabooOwl, rocketFrog]) {
   test(`${make.name}: a perfect player gets every star`, () => {
     const game = make(quiet);
     const out = run(game, true);
@@ -33,5 +33,19 @@ for (const make of [puddleDash, starHop, peekabooOwl]) {
     const out = run(make(quiet), false);
     assert.equal(out.done, true);
     assert.equal(out.stars, 0);
+  });
+}
+
+// Puddle Dash needs timing and lanes, so its player acts just before each obstacle.
+for (const seed of [0.05, 0.4, 0.75, 0.95]) {
+  test(`puddleDash: a well-timed player clears everything (random=${seed})`, () => {
+    const game = puddleDash(quiet, () => seed);
+    for (let i = 0; i < 6000 && !game.done; i++) {
+      const close = game.eta < 0.5;
+      game.update(0.05, { jumped: close && game.need === 'jump', squatting: close && game.need === 'squat', lane: game.safeLane });
+    }
+    assert.equal(game.done, true);
+    assert.equal(game.results.filter(Boolean).length, game.total);
+    assert.equal(game.summary.stars, 3);
   });
 }

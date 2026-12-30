@@ -1,7 +1,8 @@
 import { openCamera } from './camera.js';
 import { createPose, toBody } from './pose.js';
 import { Moves } from './moves.js';
-import { sounds, unlockSound, toggleMute } from './sound.js';
+import { sounds, unlockSound, toggleMute, startMusic, stopMusic } from './sound.js';
+import { Effects } from './effects.js';
 import { puddleDash } from './games/puddle.js';
 import { starHop } from './games/stars.js';
 import { peekabooOwl } from './games/owl.js';
@@ -24,6 +25,7 @@ function show(overlay, title = '', detail = '') {
 }
 
 function goHome() {
+  stopMusic();
   if (session) {
     cancelAnimationFrame(session.frame);
     session.stopCamera?.();
@@ -37,7 +39,7 @@ function goHome() {
 async function play(name) {
   goHome();
   unlockSound();
-  const mine = session = { name, game: GAMES[name](sounds), moves: new Moves(), pose: null, keys: { jumped: false, squatting: false }, status: null, last: null, finishedAt: null };
+  const mine = session = { name, game: GAMES[name](sounds), moves: new Moves(), pose: null, keys: { jumped: false, squatting: false, lane: 0 }, fx: new Effects(), seen: 0, streak: 0, status: null, last: null, finishedAt: null };
   $('home').hidden = true;
   $('game').hidden = false;
   $('keys-note').hidden = true;
@@ -59,6 +61,7 @@ async function play(name) {
     $('keys-note').hidden = false;
   }
   show(null);
+  startMusic();
   mine.frame = requestAnimationFrame(tick);
 }
 
@@ -74,11 +77,13 @@ function tick(now) {
   if (s.pose) {
     const points = s.pose.detect(video, now);
     if (points !== undefined) {
-      s.status = s.moves.update(toBody(points), now);
+      s.status = s.moves.update(toBody(points, video.videoWidth / video.videoHeight), now);
       jumped ||= s.status.jumped;
     }
   }
   const squatting = s.keys.squatting || Boolean(s.status?.squatting);
+
+  const lane = s.keys.lane || (s.status?.lane ?? 0);
 
   if (s.finishedAt !== null) {
     if (jumped && now - s.finishedAt > 3000) play(s.name);
@@ -92,18 +97,31 @@ function tick(now) {
     const hint = s.status.hint;
     if (hint === 'back') return show('message', 'Step back a little', '');
     if (hint === 'closer') return show('message', 'Come a little closer', '');
+    if (hint === 'middle') return show('message', 'Stand in the middle', '');
     return show('message', 'Stand tall and still', '●'.repeat(1 + Math.floor(s.status.progress * 4)));
   }
   show(null);
-  s.game.update(dt, { jumped, squatting });
+  s.game.update(dt, { jumped, squatting, lane });
+  // Celebrate each new result, in every game.
+  while (s.seen < s.game.results.length) {
+    if (s.game.results[s.seen++]) s.fx.cheer(++s.streak);
+    else { s.streak = 0; s.fx.bump(); }
+  }
+  s.fx.update(dt);
+  g.save();
+  s.fx.shakeStage(g);
   s.game.draw(g);
+  s.fx.draw(g);
+  g.restore();
   if (s.game.done) finish(s, now);
 }
 
 function finish(s, now) {
   s.finishedAt = now;
-  const stars = s.game.results.filter(Boolean).length;
+  stopMusic();
+  const stars = s.game.summary?.stars ?? s.game.results.filter(Boolean).length;
   $('finish-stars').textContent = '★'.repeat(stars) || '☆';
+  $('finish-score').textContent = s.game.summary?.line ?? '';
   show('finish');
   sounds.win();
 }
@@ -120,6 +138,8 @@ addEventListener('keydown', (e) => {
   if (!session || e.repeat) return;
   if (e.key === 'ArrowUp') { session.keys.jumped = true; e.preventDefault(); }
   if (e.key === 'ArrowDown') { session.keys.squatting = true; e.preventDefault(); }
+  if (e.key === 'ArrowLeft') session.keys.lane = Math.max(-1, session.keys.lane - 1);
+  if (e.key === 'ArrowRight') session.keys.lane = Math.min(1, session.keys.lane + 1);
 });
 addEventListener('keyup', (e) => {
   if (session && e.key === 'ArrowDown') session.keys.squatting = false;

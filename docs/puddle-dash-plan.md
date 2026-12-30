@@ -1,6 +1,6 @@
 # Puddle Dash: build plan
 
-**Update, 2026-12-30:** we decided to build straight away, with four games and a home screen of big icons (see the README). This replaces "build the spike, then stop". Steps 1 to 3 are built. Still to do: the tests on her laptop and with her. MoveNet is not built; add it only if the tracking test fails.
+**Update, 2026-12-30:** we decided to build straight away, with four games and a home screen of big icons (see the README). This replaces "build the spike, then stop". Steps 1 to 3 are built. Still to do: the tests on her laptop and with her. MoveNet is not built; add it only if the tracking test fails. Puddle Dash has since become a three-lane runner, which adds a third move (step left or right) and replaces the simpler design in step 3.
 
 A browser game for one player. She runs along a path, jumps over puddles and squats under branches. The laptop camera watches her body, so there is nothing to hold or press.
 

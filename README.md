@@ -1,10 +1,10 @@
 # Mieke.io
 
-Camera-driven movement games. Jump and squat are the only moves.
+Camera-driven movement games: jump, squat and (in Puddle Dash) step left and right.
 
 | Game | What to do |
 |---|---|
-| Puddle Dash | Jump puddles, squat under branches |
+| Puddle Dash | Three-lane run: jump puddles, squat under branches, step past rocks, catch fireflies |
 | Star Hop | Jump to catch stars |
 | Peekaboo Owl | Squat to hide while the owl flies past |
 | Rocket Frog | Squat to fill the rocket, jump to launch |
@@ -19,7 +19,7 @@ python3 serve.py
 
 (On Windows: `py serve.py`.) It opens `http://localhost:8000/`. Allow the camera, pick a game, step back until head and knees are in view, and stand still for a moment.
 
-**Grown-ups:** run the camera test (link under the game icons) on the play laptop first. Without a camera, ↑ jumps and ↓ squats. Esc goes home. Clear the floor and avoid slippery socks.
+**Grown-ups:** run the camera test (link under the game icons) on the play laptop first. Without a camera, ↑ jumps, ↓ squats and ← → change lane. Esc goes home. Clear the floor, including a big step to each side, and avoid slippery socks.
 
 ## Privacy
 

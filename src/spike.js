@@ -22,7 +22,7 @@ try {
     if (points === undefined) return;
     times.push(now);
     while (now - times[0] > 1000) times.shift();
-    const result = moves.update(toBody(points), now);
+    const result = moves.update(toBody(points, video.videoWidth / video.videoHeight), now);
     if (result.jumped) jumps += 1;
     if (result.squatting && !wasSquatting) squats += 1;
     wasSquatting = result.squatting;
@@ -39,7 +39,7 @@ try {
         g.beginPath(); g.arc(...at(i), 6, 0, Math.PI * 2); g.fill();
       });
     }
-    status.textContent = `${times.length} frames/sec · ${result.state}${result.hint ? ` (${result.hint})` : ''} · jumps ${jumps} · squats ${squats}${result.squatting ? ' · SQUATTING' : ''}`;
+    status.textContent = `${times.length} frames/sec · ${result.state}${result.hint ? ` (${result.hint})` : ''} · lane ${['left', 'middle', 'right'][result.lane + 1]} · jumps ${jumps} · squats ${squats}${result.squatting ? ' · SQUATTING' : ''}`;
   };
   requestAnimationFrame(tick);
 } catch (err) {

@@ -72,3 +72,13 @@ test('asks her to step back when too close', () => {
   p.hold({ shoulderY: 0.3, hipY: 0.9 }, 200);
   assert.equal(p.log.last.hint, 'back');
 });
+test('stepping sideways changes lane, and coming back returns', () => {
+  const p = player();
+  p.hold({ ...STAND, x: 0.66, mid: 0.5 }, 2000);
+  p.hold({ ...STAND, x: 0.46, mid: 0.35 }, 200); // picture-left is her right
+  assert.equal(p.log.last.lane, 1);
+  p.hold({ ...STAND, x: 0.66, mid: 0.5 }, 200);
+  assert.equal(p.log.last.lane, 0);
+  p.hold({ ...STAND, x: 0.86, mid: 0.65 }, 200);
+  assert.equal(p.log.last.lane, -1);
+});
