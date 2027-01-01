@@ -8,6 +8,7 @@ Camera-driven movement games: jump, squat and step left or right.
 | Paint Splash | Move into paint balloons to burst them and build a mural |
 | Shark Escape | Three-lane swim: step past sharks, jump to swim over coral, squat to dive, collect pearls |
 | Space Cruise | Fly a ship: step to steer, squat to dive, jump to soar |
+| Blockyard | First-person block world: sit close, point with a hand, make a fist to break or build |
 
 ## Play
 

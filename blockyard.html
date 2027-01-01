@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Blockyard · Mieke.io</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="yard">
+<canvas id="world"></canvas>
+<canvas id="hud"></canvas>
+<a id="home-button" class="round" href="index.html" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></a>
+    <button id="mute" class="round" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4z" fill="currentColor"/><path class="waves" d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<div id="toolbar">
+  <button class="tool chosen" data-tool="break" aria-label="Break"><svg viewBox="0 0 64 64"><rect x="28" y="22" width="9" height="36" rx="4" fill="#c88a45"/><rect x="12" y="8" width="42" height="20" rx="6" fill="#8c8ba3" stroke="#111" stroke-width="3"/></svg></button>
+  <button class="tool" data-tool="7" aria-label="Brick"></button>
+  <button class="tool" data-tool="4" aria-label="Wood"></button>
+  <button class="tool" data-tool="10" aria-label="Yellow"></button>
+  <button class="tool" data-tool="9" aria-label="Blue"></button>
+  <button class="tool" data-tool="6" aria-label="Pink"></button>
+</div>
+<div id="preview"><video id="camera" playsinline muted></video><canvas id="dots"></canvas></div>
+<p id="status" hidden></p>
+<p id="keys-note" hidden>No camera. Move the mouse to aim, hold the button to act, arrow keys walk.</p>
+<div id="start" class="overlay">
+  <h2>Blockyard</h2>
+  <button id="play" class="big">▶ Play</button>
+  <p id="start-note">Sit close. Show the camera one hand.</p>
+</div>
+<script type="module" src="src/blockyard/main.js"></script>
+</body>
+</html>
