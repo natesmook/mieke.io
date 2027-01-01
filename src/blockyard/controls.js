@@ -1,8 +1,12 @@
-// Turns "where is her hand, is it a fist" into game actions. Kept very forgiving.
+// Turns "where is her hand" into game actions, using only big, simple movements:
+// move a hand to aim, hold it still to break or build, raise it to walk, move it
+// to a side to turn. No finger shapes are needed. A fist is only a shortcut.
 export const EDGE = { left: 0.18, right: 0.82, top: 0.17 };
-const HOLD = 0.6;        // seconds a fist is held before it counts
-const AGAIN = 0.7;       // a held fist keeps breaking at this pace
-const FLICKER = 0.25;    // the gesture may drop out this long without resetting
+const STILL = 0.08;      // a small hand may wobble this much and still be "still"
+const SETTLE = 0.3;      // still this long before the ring appears
+const DWELL = 1.2;       // then the ring takes this long to fill
+const HOLD = 0.6;        // a fist acts a bit sooner
+const FLICKER = 0.25;    // the fist may drop out this long without resetting
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
 
@@ -16,28 +20,33 @@ export class Controls {
   constructor() {
     this.u = 0.5;
     this.v = 0.5;
-    this.held = 0;
-    this.gap = 0;
-    this.fired = 0;
     this.present = false;
+    this.rest();
   }
 
-  // hand: { u, v, fist, thumb } or null. mode: 'break' or 'build'.
+  rest() {
+    this.anchor = null;  // where the hand came to rest
+    this.still = 0;
+    this.spent = false;  // already acted here: move away to act again
+    this.held = 0;
+    this.gap = 0;
+    this.fired = false;
+  }
+
+  // hand: { u, v, fist } or null. mode: 'break' or 'build'.
   update(hand, dt, mode = 'break') {
     const out = { turn: 0, walk: 0, action: null, progress: 0, u: this.u, v: this.v, present: Boolean(hand) };
     if (!hand) {
       this.present = false;
-      this.held = 0;
-      this.fired = 0;
+      this.rest();
       return out;
     }
-    const pressing = hand.fist || hand.thumb;
-    if (pressing) this.gap = 0;
+    if (hand.fist) this.gap = 0;
     else this.gap += dt;
-    const active = pressing || (this.held > 0 && this.gap < FLICKER);
+    const fist = hand.fist || (this.held > 0 && this.gap < FLICKER);
 
-    // Aim stays put while the fist is closing, so the target does not slip.
-    if (!active) {
+    // Aim stays put while a fist is closing, so the target does not slip.
+    if (!fist) {
       const a = this.present ? Math.min(1, dt * 9) : 1;
       this.u += (hand.u - this.u) * a;
       this.v += (hand.v - this.v) * a;
@@ -46,26 +55,42 @@ export class Controls {
     out.u = this.u;
     out.v = this.v;
 
-    if (!active) {
-      this.held = 0;
-      this.fired = 0;
-      // Sides turn, top walks forward. The bottom is left for the toolbar.
-      if (this.u < EDGE.left) out.turn = -(EDGE.left - this.u) / EDGE.left;
-      if (this.u > EDGE.right) out.turn = (this.u - EDGE.right) / (1 - EDGE.right);
-      if (this.v < EDGE.top) out.walk = 1;
+    if (fist) {
+      this.anchor = { u: this.u, v: this.v };
+      this.still = 0;
+      if (!this.fired) {
+        this.held += dt;
+        out.progress = Math.min(1, this.held / HOLD);
+        if (this.held >= HOLD) { out.action = mode; this.fired = true; }
+      }
+      this.spent = this.fired;
+      return out;
+    }
+    this.held = 0;
+    this.fired = false;
+
+    // Sides turn, top walks forward. The bottom is left for the toolbar.
+    if (this.u < EDGE.left) out.turn = -(EDGE.left - this.u) / EDGE.left;
+    if (this.u > EDGE.right) out.turn = (this.u - EDGE.right) / (1 - EDGE.right);
+    if (this.v < EDGE.top) out.walk = 1;
+    if (out.turn || out.walk) {
+      this.anchor = null;
+      this.still = 0;
       return out;
     }
 
-    const action = hand.thumb ? 'build' : mode;
-    const wait = this.fired ? AGAIN : HOLD;
-    // Breaking repeats; building needs the hand opened again.
-    if (this.fired && action === 'build') return out;
-    this.held += dt;
-    out.progress = Math.min(1, this.held / wait);
-    if (this.held >= wait) {
-      out.action = action;
-      this.fired += 1;
-      this.held = 0.0001;
+    if (!this.anchor || Math.hypot(this.u - this.anchor.u, this.v - this.anchor.v) > STILL) {
+      this.anchor = { u: this.u, v: this.v };
+      this.still = 0;
+      this.spent = false;
+    } else if (!this.spent) {
+      this.still += dt;
+      out.progress = clamp((this.still - SETTLE) / DWELL);
+      if (out.progress >= 1) {
+        out.action = mode;
+        out.progress = 0;
+        this.spent = true;
+      }
     }
     return out;
   }

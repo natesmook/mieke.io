@@ -1,6 +1,6 @@
 # Blockyard: plan for a fifth game
 
-**Built 2027-01-01.** Decided: she sits close, the world is new on every visit and nothing is saved, she is nearly 3, and the view is first person. Because of her age a fist is the only gesture she needs: she picks hammer or block by resting her hand on it (thumbs-up also places a block). Hand up walks, hand to a side turns. The text below is the original brainstorm.
+**Built 2027-01-01.** Decided: she sits close, the world is new on every visit and nothing is saved, she is nearly 3, and the view is first person. Because of her age no gestures are needed: holding her hand still breaks or builds, resting it on the toolbar picks hammer or block, hand up walks, hand to a side turns. A fist is an optional shortcut. The text below is the original brainstorm.
 
 "Blockyard" is a working name. A blocky world she can knock down and build in, controlled by her hand in front of the camera. It is our own world: our blocks, textures, frog character, sounds and name. Nothing copied from Minecraft.
 

@@ -76,7 +76,7 @@ function hover(u, v, dt) {
   return tool;
 }
 
-function drawHud(input, overTool) {
+function drawHud(input, overTool, closed) {
   const w = (hud.width = hud.clientWidth);
   const t = (hud.height = hud.clientHeight);
   // Arrows on the edges show where to hold the hand to move.
@@ -98,12 +98,19 @@ function drawHud(input, overTool) {
   }
   if (!input.present) return;
   const x = input.u * w, y = input.v * t;
-  const closed = input.progress > 0;
   h.font = `${closed ? 54 : 64}px system-ui, sans-serif`;
   h.textAlign = 'center';
   h.textBaseline = 'middle';
-  h.fillText(closed ? '✊' : '🖐️', x, y);
-  const ring = closed ? input.progress : overTool && dwell.time > 0 ? dwell.time / 0.8 : 0;
+  // The hand hangs below the aim dot, so it never hides the block.
+  h.fillText(closed ? '✊' : '🖐️', x + 34, y + 54);
+  h.fillStyle = '#fff';
+  h.strokeStyle = '#111';
+  h.lineWidth = 3;
+  h.beginPath();
+  h.arc(x, y, 9, 0, Math.PI * 2);
+  h.fill();
+  h.stroke();
+  const ring = overTool ? Math.max(0, dwell.time / 0.8) : input.progress;
   if (ring > 0) {
     h.strokeStyle = '#ffd21f';
     h.lineWidth = 10;
@@ -132,7 +139,7 @@ function tick(now) {
   if (seen !== undefined) { hand = seen; drawHandDots(); }
 
   // The mouse stands in for a hand, for grown-ups testing.
-  const source = hand ? { ...toScreen(hand.x, hand.y), fist: hand.fist, thumb: hand.thumb } : mouse;
+  const source = hand ? { ...toScreen(hand.x, hand.y), fist: hand.fist } : mouse;
   const overTool = source && !source.fist ? hover(source.u, source.v, dt) : null;
   const input = controls.update(source, dt, mode);
   if (overTool) { input.turn = input.walk = input.progress = 0; input.action = null; }
@@ -143,11 +150,11 @@ function tick(now) {
   walk(world, player, -Math.sin(player.yaw) * step * 3 * dt, -Math.cos(player.yaw) * step * 3 * dt, dt);
   view.place(player);
 
-  const target = input.present && !overTool ? raycast(world, [player.x, player.y + 1.55, player.z], view.ray(input.u, input.v)) : null;
+  const target = input.present && !overTool ? raycast(world, [player.x, player.y + 1.55, player.z], view.ray(input.u, input.v), 24) : null;
   if (input.action) act(input.action, target);
   const building = mode === 'build' && target?.before;
   view.draw(dt, building ? null : target?.hit, building ? { cell: target.before, block: material } : null);
-  drawHud(input, overTool);
+  drawHud(input, overTool, Boolean(source?.fist));
 
   if (testing) $('status').textContent = hand ? `hand seen · ${hand.gesture}` : 'no hand';
 }
@@ -171,7 +178,7 @@ $('mute').addEventListener('click', () => $('mute').classList.toggle('off', togg
 
 const screenSpot = (e) => {
   const r = hud.getBoundingClientRect();
-  return { u: (e.clientX - r.left) / r.width, v: (e.clientY - r.top) / r.height, fist: e.buttons === 1, thumb: false };
+  return { u: (e.clientX - r.left) / r.width, v: (e.clientY - r.top) / r.height, fist: e.buttons === 1 };
 };
 for (const type of ['pointermove', 'pointerdown', 'pointerup']) hud.addEventListener(type, (e) => { mouse = screenSpot(e); });
 hud.addEventListener('pointerleave', () => { mouse = null; });

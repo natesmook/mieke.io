@@ -11,7 +11,7 @@ const step = (controls, hand, seconds, mode) => {
   }
   return seen;
 };
-const open = { u: 0.5, v: 0.5, fist: false, thumb: false };
+const open = { u: 0.5, v: 0.5, fist: false };
 
 test('a fresh world has ground to stand on and things ahead', () => {
   const world = createWorld(5);
@@ -46,25 +46,34 @@ test('walking climbs one block, stops at a wall, and stays in the world', () => 
   assert.ok(q.z <= SIZE - 1);
 });
 
-test('a quick fist does nothing; a held fist breaks, and keeps breaking', () => {
+test('holding an open hand still acts once, until it moves', () => {
   const c = new Controls();
-  step(c, open, 0.5);
-  assert.deepEqual(step(c, { ...open, fist: true }, 0.3).actions, []);
-  step(c, open, 0.5);
-  assert.deepEqual(step(c, { ...open, fist: true }, 1.5).actions, ['break', 'break']);
+  assert.deepEqual(step(c, open, 1).actions, []);
+  assert.deepEqual(step(c, open, 4).actions, ['break']);
+  assert.deepEqual(step(c, { ...open, u: 0.65 }, 3, 'build').actions, ['build']);
 });
 
-test('building happens once per fist', () => {
-  const c = new Controls();
-  step(c, open, 0.5);
-  assert.deepEqual(step(c, { ...open, fist: true }, 3, 'build').actions, ['build']);
-});
-
-test('a flickering gesture still counts', () => {
+test('a wobbly small hand still counts as still', () => {
   const c = new Controls();
   let actions = [];
-  for (let i = 0; i < 8; i++) actions = actions.concat(step(c, { ...open, fist: true }, 0.1).actions, step(c, open, 0.1).actions);
-  assert.ok(actions.length >= 1);
+  for (let i = 0; i < 40; i++) actions = actions.concat(step(c, { ...open, u: i % 2 ? 0.53 : 0.47 }, 0.1).actions);
+  assert.deepEqual(actions, ['break']);
+});
+
+test('a moving hand never breaks anything', () => {
+  const c = new Controls();
+  for (let i = 0; i < 20; i++) assert.deepEqual(step(c, { ...open, u: i % 2 ? 0.7 : 0.3 }, 0.5).actions, []);
+});
+
+test('a hand resting at an edge moves her and never breaks', () => {
+  const c = new Controls();
+  assert.deepEqual(step(c, { ...open, u: 1 }, 5).actions, []);
+});
+
+test('a fist is a quicker shortcut, once per fist', () => {
+  const c = new Controls();
+  step(c, open, 0.2);
+  assert.deepEqual(step(c, { ...open, fist: true }, 3).actions, ['break']);
 });
 
 test('edges move her, the middle does not, and no hand means still', () => {

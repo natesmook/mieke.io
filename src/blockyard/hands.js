@@ -24,7 +24,6 @@ export async function createHands() {
         points,
         gesture: gesture?.categoryName ?? 'None',
         fist: sure && gesture.categoryName === 'Closed_Fist',
-        thumb: sure && gesture.categoryName === 'Thumb_Up',
         x: points[9].x,   // middle knuckle: stays put when the hand closes
         y: points[9].y,
       };
