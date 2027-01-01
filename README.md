@@ -9,6 +9,7 @@ Camera-driven movement games: jump, squat and step left or right.
 | Shark Escape | Three-lane swim: step past sharks, jump to swim over coral, squat to dive, collect pearls |
 | Space Cruise | Fly a ship: step to steer, squat to dive, jump to soar |
 | Blockyard | First-person block world: sit close, move a hand, hold it still to break or build |
+| Juice Swipe | Swipe or tap the fruit on a touch screen (or drag with a mouse). No camera |
 
 ## Play
 

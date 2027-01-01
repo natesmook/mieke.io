@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Juice Swipe · Mieke.io</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="fruit">
+<canvas id="stage"></canvas>
+<a id="home-button" class="round" href="index.html" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></a>
+    <button id="mute" class="round" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4z" fill="currentColor"/><path class="waves" d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<script type="module" src="src/fruit/main.js"></script>
+</body>
+</html>
